@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>PolyGuard – Safety Report</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family:'Lexend',sans-serif; background:#0F172A; min-height:100dvh; color:#e2e8f0; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  .topbar { position:fixed;top:0;left:0;width:100%;z-index:50;display:flex;align-items:center;padding:0 20px;height:60px;background:rgba(15,23,42,0.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.06);gap:12px; }
+  .back-btn { width:36px;height:36px;background:rgba(255,255,255,0.07);border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#94a3b8;flex-shrink:0; }
+
+  .card { background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:18px;margin-bottom:16px; }
+
+  /* Hero card */
+  .hero-safe     { background:linear-gradient(135deg,rgba(52,211,153,0.1),rgba(52,211,153,0.03));border:1px solid rgba(52,211,153,0.22); }
+  .hero-moderate { background:linear-gradient(135deg,rgba(251,191,36,0.1),rgba(251,191,36,0.03));border:1px solid rgba(251,191,36,0.22); }
+  .hero-danger   { background:linear-gradient(135deg,rgba(239,68,68,0.1),rgba(239,68,68,0.03));border:1px solid rgba(239,68,68,0.22); }
+  .hero-safe .hero-risk { color:#34d399; }
+  .hero-moderate .hero-risk { color:#fbbf24; }
+  .hero-danger .hero-risk { color:#f87171; }
+
+  .stat-box { background:rgba(255,255,255,0.04);border-radius:12px;padding:13px;text-align:center;flex:1; }
+  .stat-val { font-size:24px;font-weight:800;line-height:1;margin-bottom:2px; }
+  .stat-label { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#475569; }
+
+  .sec-label { font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#475569;display:flex;align-items:center;gap:8px;margin-bottom:12px; }
+  .sec-label::after { content:'';flex:1;height:1px;background:rgba(255,255,255,0.07); }
+
+  .detail-card { background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px;animation:fadeIn 0.3s ease both; }
+  @keyframes fadeIn { from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)} }
+  .sev-badge { padding:2px 9px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;display:inline-block;margin-bottom:5px; }
+  .badge-high   { background:rgba(239,68,68,0.1);color:#f87171; }
+  .badge-medium { background:rgba(251,191,36,0.1);color:#fbbf24; }
+  .badge-low    { background:rgba(52,211,153,0.1);color:#34d399; }
+
+  .drug-pill { display:inline-flex;align-items:center;background:rgba(99,102,241,0.1);border:1px solid rgba(129,140,248,0.2);color:#a5b4fc;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600; }
+
+  .advice-card { background:rgba(99,102,241,0.06);border:1px solid rgba(129,140,248,0.15);border-radius:16px;padding:18px;font-size:14px;color:#94a3b8;line-height:1.7; }
+  .schedule-card { background:rgba(56,189,248,0.05);border:1px solid rgba(56,189,248,0.15);border-radius:16px;padding:18px; }
+
+  .btn-primary { width:100%;padding:15px;background:linear-gradient(135deg,#4f46e5,#818cf8);border:none;border-radius:14px;color:#fff;font-family:'Lexend',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s;box-shadow:0 6px 24px rgba(99,102,241,0.25); }
+  .btn-primary:hover { opacity:0.9; }
+  .btn-ghost { width:100%;padding:13px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:14px;color:#64748b;font-family:'Lexend',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s; }
+  .btn-ghost:hover { color:#a5b4fc;border-color:rgba(129,140,248,0.3); }
+
+  @media print {
+    .topbar,.botnav,.print-hide,#pg-botnav { display:none!important; }
+    body { background:#fff;color:#000;padding:24px; }
+    .card,.hero-safe,.hero-moderate,.hero-danger,.advice-card,.schedule-card,.detail-card { background:#f9f9f9!important;border:1px solid #ddd!important; }
+    .hero-risk,.stat-val { color:#000!important; }
+    .drug-pill { background:#e8e8e8!important;color:#333!important;border-color:#ccc!important; }
+    .stat-label,.sec-label,.detail-card div { color:#444!important; }
+    .sev-badge { background:#e8e8e8!important;color:#333!important; }
+  }
+</style>
+</head>
+<body>
+
+<div style="position:fixed;top:-80px;left:-80px;width:280px;height:280px;background:radial-gradient(ellipse,rgba(129,140,248,0.06) 0%,transparent 70%);pointer-events:none;border-radius:50%;z-index:0"></div>
+
+<!-- Topbar -->
+<header class="topbar">
+  <button class="back-btn" onclick="window.location.href='interaction.html'">
+    <span class="material-symbols-outlined">arrow_back</span>
+  </button>
+  <div>
+    <div style="font-size:15px;font-weight:700">Safety Report</div>
+    <div style="font-size:11px;color:#64748b">Step 3 of 3 · Full Analysis</div>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:6px" class="print-hide">
+    <button onclick="window.print()"
+            style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:6px 12px;color:#94a3b8;font-family:'Lexend',sans-serif;font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px">
+      <span class="material-symbols-outlined" style="font-size:14px">print</span> Print
+    </button>
+  </div>
+</header>
+
+<!-- Main -->
+<main style="position:relative;z-index:1;max-width:480px;margin:0 auto;padding:80px 20px 110px">
+
+  <!-- Patient header -->
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px">
+    <div id="patientAvatar" style="width:52px;height:52px;background:linear-gradient(135deg,#4f46e5,#818cf8);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;flex-shrink:0;box-shadow:0 0 20px rgba(99,102,241,0.25)"></div>
+    <div style="flex:1">
+      <div style="font-size:18px;font-weight:800;margin-bottom:2px" id="patientName">—</div>
+      <div style="font-size:12px;color:#64748b" id="patientMeta">—</div>
+    </div>
+    <div style="text-align:right;font-size:11px;color:#334155" id="reportMeta"></div>
+  </div>
+
+  <!-- Hero risk card -->
+  <div class="card" id="heroCard" style="margin-bottom:16px">
+    <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:6px">Overall Assessment</div>
+    <div class="hero-risk" id="heroRisk" style="font-size:26px;font-weight:800;letter-spacing:-0.4px;line-height:1.1;margin-bottom:16px">—</div>
+    <div style="display:flex;gap:10px">
+      <div class="stat-box">
+        <div class="stat-val" id="statDrugs">—</div>
+        <div class="stat-label">Medicines</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statInt">—</div>
+        <div class="stat-label">Interactions</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statScore">—</div>
+        <div class="stat-label">Risk Score</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Medicines list -->
+  <div style="margin-bottom:16px">
+    <div class="sec-label">💊 Medicines Analyzed</div>
+    <div class="card" style="margin-bottom:0">
+      <div id="medPillRow" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- Interaction details -->
+  <div style="margin-bottom:16px" id="detailsSection">
+    <div class="sec-label">⚡ Detailed Interactions</div>
+    <div id="detailList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+
+  <!-- Schedule -->
+  <div style="margin-bottom:16px">
+    <div class="sec-label">🕐 Daily Schedule Hint</div>
+    <div class="schedule-card">
+      <div style="font-size:22px;margin-bottom:8px">📅</div>
+      <div id="scheduleText" style="font-size:13px;color:#94a3b8;line-height:1.7"></div>
+    </div>
+  </div>
+
+  <!-- Final advice -->
+  <div style="margin-bottom:24px">
+    <div class="sec-label">👨‍⚕️ Final Advice</div>
+    <div class="advice-card" id="adviceText"></div>
+  </div>
+
+  <!-- Disclaimer -->
+  <div style="padding:14px;background:rgba(251,191,36,0.04);border:1px solid rgba(251,191,36,0.12);border-radius:12px;font-size:11px;color:#78716c;text-align:center;line-height:1.6;margin-bottom:20px">
+    ⚠️ PolyGuard provides informational analysis only. Always consult a qualified healthcare professional before making any medication decisions.
+  </div>
+
+  <!-- Actions -->
+  <div style="display:flex;flex-direction:column;gap:10px" class="print-hide">
+    <button class="btn-primary" onclick="window.location.href='home.html'">+ Analyze New Medicines</button>
+    <button class="btn-ghost"   onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
+
+</main>
+
+<script src="pg-state.js"></script>
+<script>
+if (!PG.isLoggedIn()) { window.location.replace("signup.html"); }
+PG.buildNav("report");
+
+const full         = PG.getFull();
+const report       = full.report       || {};
+const drugs        = full.drugs        || [];
+const interactions = full.interactions || [];
+const user         = PG.getUser();
+
+// ── PATIENT HEADER ────────────────────────────────────────
+const initials = (user.name || "U").split(" ").map(w => w[0]).join("").substring(0,2).toUpperCase();
+document.getElementById("patientAvatar").textContent = initials;
+document.getElementById("patientName").textContent   = user.name  || "User";
+document.getElementById("patientMeta").textContent   =
+  [user.age ? `Age ${user.age}` : "", user.gender, user.email].filter(Boolean).join(" · ");
+document.getElementById("reportMeta").innerHTML =
+  new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}) +
+  `<br><span style="color:#334155">PG-${Date.now().toString().slice(-6)}</span>`;
+
+// ── HERO CARD ─────────────────────────────────────────────
+const riskCls  = PG.riskClass(report.overall_risk || "");
+const heroCard = document.getElementById("heroCard");
+heroCard.className = "card " + (
+  riskCls === "high"     ? "hero-danger" :
+  riskCls === "moderate" ? "hero-moderate" : "hero-safe"
+);
+document.getElementById("heroRisk").textContent = report.overall_risk || (interactions.length === 0 ? "NO RISK DETECTED" : "RISK DETECTED");
+document.getElementById("statDrugs").textContent = report.total_drugs    ?? drugs.length;
+document.getElementById("statInt").textContent   = report.interaction_count ?? interactions.length;
+document.getElementById("statScore").textContent = report.risk_score      ?? "—";
+
+// ── MEDICINE PILLS ────────────────────────────────────────
+const pillRow = document.getElementById("medPillRow");
+if (drugs.length === 0) {
+  pillRow.innerHTML = '<span style="color:#475569;font-size:13px">No medicines recorded</span>';
+} else {
+  drugs.forEach(d => {
+    const el = document.createElement("span");
+    el.className = "drug-pill";
+    el.textContent = "💊 " + d;
+    pillRow.appendChild(el);
+  });
+}
+
+// ── DETAIL LIST ───────────────────────────────────────────
+const detailsData = (report.details && report.details.length > 0) ? report.details : interactions;
+const detailList  = document.getElementById("detailList");
+
+if (detailsData.length === 0) {
+  detailList.innerHTML = `
+    <div style="text-align:center;padding:30px;background:rgba(52,211,153,0.04);border:1px solid rgba(52,211,153,0.15);border-radius:14px">
+      <div style="font-size:36px;margin-bottom:8px">✅</div>
+      <div style="font-size:14px;font-weight:700;color:#34d399">No Interactions Found</div>
+      <div style="font-size:12px;color:#475569;margin-top:4px">Your medicines are safe to take together.</div>
+    </div>`;
+} else {
+  detailsData.forEach((item, i) => {
+    const sev = PG.severityClass(item.severity);
+    const pair = item.pair
+      || (item.drug1 && item.drug2 ? `${item.drug1} + ${item.drug2}` : "")
+      || (Array.isArray(item.drugs) ? item.drugs.join(" + ") : "Unknown pair");
+
+    const el = document.createElement("div");
+    el.className = "detail-card";
+    el.style.animationDelay = `${i * 0.05}s`;
+    el.innerHTML = `
+      <span class="sev-badge badge-${sev}">${item.severity || "unknown"}</span>
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">${pair}</div>
+      <div style="font-size:13px;color:#94a3b8;line-height:1.5;margin-bottom:${item.recommendation ? "8px" : "0"}">
+        ${item.effect || item.message || "Potential interaction detected."}
+      </div>
+      ${item.recommendation ? `
+        <div style="background:rgba(99,102,241,0.06);border:1px solid rgba(129,140,248,0.12);border-radius:8px;padding:8px 10px;font-size:12px;color:#94a3b8;line-height:1.5">
+          💡 <strong style="color:#a5b4fc">What to do:</strong> ${item.recommendation}
+        </div>` : ""}
+    `;
+    detailList.appendChild(el);
+  });
+}
+
+// ── SCHEDULE ──────────────────────────────────────────────
+document.getElementById("scheduleText").textContent =
+  report.daily_schedule_hint || "Follow your doctor's prescription for timing.";
+
+// ── ADVICE ────────────────────────────────────────────────
+document.getElementById("adviceText").textContent =
+  report.final_advice || "Always consult a doctor before combining medicines. Do not self-medicate.";
+
+// ── GUARD: no data ────────────────────────────────────────
+if (!full.drugs) {
+  PG.toast("No report data. Please run a scan first.", "error");
+}
+</script>
+</body>
+</html>

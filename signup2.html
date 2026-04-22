@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>PolyGuard – Your Medicines</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Lexend', sans-serif; background: #0F172A; min-height: 100dvh; color: #e2e8f0; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  .search-box { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 12px 16px; transition: border-color 0.2s; }
+  .search-box:focus-within { border-color: rgba(129,140,248,0.5); }
+  .search-box input { background: none; border: none; outline: none; font-family: 'Lexend',sans-serif; font-size: 15px; color: #e2e8f0; width: 100%; }
+  .search-box input::placeholder { color: #475569; }
+  .med-card { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: all 0.18s; }
+  .med-card:hover { background: rgba(99,102,241,0.08); border-color: rgba(129,140,248,0.3); }
+  .med-card.selected { background: rgba(99,102,241,0.12); border-color: rgba(129,140,248,0.5); }
+  .chip { display: flex; align-items: center; gap: 6px; background: rgba(99,102,241,0.15); border: 1px solid rgba(129,140,248,0.3); color: #a5b4fc; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; animation: chipPop 0.2s ease; }
+  @keyframes chipPop { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+  .chip button { background:none;border:none;color:rgba(165,180,252,0.6);cursor:pointer;font-size:16px;padding:0;line-height:1; }
+  .chip button:hover { color:#f87171; }
+  .pill-btn { background: linear-gradient(135deg,#4f46e5,#818cf8); border:none; border-radius:999px; color:#fff; font-family:'Lexend',sans-serif; font-size:16px; font-weight:700; padding:16px; width:100%; cursor:pointer; transition:opacity 0.2s,transform 0.15s; }
+  .pill-btn:hover { opacity:0.9; }
+  .pill-btn:active { transform:scale(0.98); }
+</style>
+</head>
+<body class="flex flex-col pb-32">
+
+<div class="w-full max-w-md mx-auto px-5 pt-14">
+
+  <!-- Header row -->
+  <div class="flex items-center gap-3 mb-8">
+    <button onclick="history.back()" style="width:38px;height:38px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;color:#94a3b8;">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#64748b">Step 2 of 2</div>
+      <div style="font-size:18px;font-weight:800">Your Medicines</div>
+    </div>
+    <div style="margin-left:auto;font-size:13px;font-weight:700;color:#818cf8">100%</div>
+  </div>
+
+  <!-- Progress -->
+  <div style="height:4px;background:rgba(255,255,255,0.07);border-radius:999px;overflow:hidden;margin-bottom:24px">
+    <div style="height:100%;width:100%;background:linear-gradient(90deg,#4f46e5,#818cf8);border-radius:999px"></div>
+  </div>
+
+  <!-- Subtitle -->
+  <p style="color:#64748b;font-size:14px;margin-bottom:20px;line-height:1.5">Select any medicines you currently take regularly. This helps the scanner flag interactions faster.</p>
+
+  <!-- Search -->
+  <div class="search-box" style="margin-bottom:16px">
+    <span class="material-symbols-outlined" style="color:#64748b;font-size:20px">search</span>
+    <input id="searchInput" type="text" placeholder="Search medicines..."/>
+  </div>
+
+  <!-- Selected chips -->
+  <div id="selectedChips" style="display:flex;flex-wrap:wrap;gap:8px;min-height:0;margin-bottom:16px"></div>
+
+  <!-- Medicine list -->
+  <div id="medList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px"></div>
+
+  <!-- Actions -->
+  <button class="pill-btn" id="doneBtn">Done – Go to Scanner →</button>
+  <button onclick="skipAndGo()" style="width:100%;margin-top:12px;padding:14px;background:none;border:none;color:#475569;font-family:'Lexend',sans-serif;font-size:14px;font-weight:600;cursor:pointer">Skip for now</button>
+
+</div>
+
+<script src="pg-state.js"></script>
+<script>
+const SUGGESTIONS = [
+  { name: "Metformin",       cat: "Diabetes" },
+  { name: "Amlodipine",      cat: "Blood Pressure" },
+  { name: "Atorvastatin",    cat: "Cholesterol" },
+  { name: "Losartan",        cat: "Blood Pressure" },
+  { name: "Levothyroxine",   cat: "Thyroid" },
+  { name: "Omeprazole",      cat: "Acid Reflux" },
+  { name: "Aspirin",         cat: "Blood Thinner" },
+  { name: "Warfarin",        cat: "Anticoagulant" },
+  { name: "Pantoprazole",    cat: "Antacid" },
+  { name: "Paracetamol",     cat: "Pain Relief" },
+  { name: "Ibuprofen",       cat: "NSAID" },
+  { name: "Clopidogrel",     cat: "Antiplatelet" },
+  { name: "Levocetirizine",  cat: "Antihistamine" },
+  { name: "Amoxicillin",     cat: "Antibiotic" },
+  { name: "Doxofylline",     cat: "Bronchodilator" },
+];
+
+let selected = PG.getManualDrugs();
+let query = "";
+
+const searchInput = document.getElementById("searchInput");
+const medList     = document.getElementById("medList");
+const chips       = document.getElementById("selectedChips");
+
+searchInput.addEventListener("input", () => {
+  query = searchInput.value.trim().toLowerCase();
+  renderList();
+});
+
+function toggleMed(name) {
+  if (selected.includes(name)) {
+    selected = selected.filter(m => m !== name);
+  } else {
+    selected.push(name);
+  }
+  renderChips();
+  renderList();
+}
+
+function renderChips() {
+  chips.innerHTML = "";
+  selected.forEach(name => {
+    const c = document.createElement("div");
+    c.className = "chip";
+    c.innerHTML = `<span>💊 ${name}</span><button onclick="toggleMed('${name}')">×</button>`;
+    chips.appendChild(c);
+  });
+}
+
+function renderList() {
+  const filtered = SUGGESTIONS.filter(m =>
+    !query || m.name.toLowerCase().includes(query) || m.cat.toLowerCase().includes(query)
+  );
+  medList.innerHTML = "";
+  filtered.forEach(m => {
+    const isSelected = selected.includes(m.name);
+    const card = document.createElement("div");
+    card.className = "med-card" + (isSelected ? " selected" : "");
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:40px;height:40px;background:rgba(99,102,241,0.12);border-radius:10px;display:flex;align-items:center;justify-content:center">
+          <span class="material-symbols-outlined" style="color:#818cf8;font-size:20px">pill</span>
+        </div>
+        <div>
+          <div style="font-size:15px;font-weight:700">${m.name}</div>
+          <div style="font-size:12px;color:#64748b">${m.cat}</div>
+        </div>
+      </div>
+      <span class="material-symbols-outlined" style="color:${isSelected ? '#34d399' : '#475569'};font-size:24px">
+        ${isSelected ? 'check_circle' : 'add_circle'}
+      </span>`;
+    card.addEventListener("click", () => toggleMed(m.name));
+    medList.appendChild(card);
+  });
+}
+
+document.getElementById("doneBtn").addEventListener("click", () => {
+  PG.saveManualDrugs(selected);
+  window.location.href = "home.html";
+});
+
+function skipAndGo() {
+  PG.saveManualDrugs([]);
+  window.location.href = "home.html";
+}
+
+// Check login
+if (!PG.isLoggedIn()) {
+  window.location.replace("signup.html");
+}
+
+renderChips();
+renderList();
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>PolyGuard – Drug Interactions</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family:'Lexend',sans-serif; background:#0F172A; min-height:100dvh; color:#e2e8f0; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  .topbar { position:fixed;top:0;left:0;width:100%;z-index:50;display:flex;align-items:center;padding:0 20px;height:60px;background:rgba(15,23,42,0.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.06);gap:12px; }
+  .back-btn { width:36px;height:36px;background:rgba(255,255,255,0.07);border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#94a3b8;flex-shrink:0; }
+
+  /* Risk banner */
+  .risk-banner { border-radius:18px;padding:18px 20px;display:flex;align-items:center;gap:14px;margin-bottom:20px; }
+  .risk-none,.risk-low { background:rgba(52,211,153,0.07);border:1px solid rgba(52,211,153,0.2); }
+  .risk-moderate { background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.2); }
+  .risk-high { background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.22); }
+  .risk-none .risk-label,.risk-low .risk-label { color:#34d399; }
+  .risk-moderate .risk-label { color:#fbbf24; }
+  .risk-high .risk-label { color:#f87171; }
+
+  /* Interaction card */
+  .int-card { background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:18px;position:relative;overflow:hidden;animation:slideIn 0.3s ease both; }
+  .int-card::before { content:'';position:absolute;left:0;top:0;bottom:0;width:4px; }
+  .int-card.high::before  { background:#f87171; }
+  .int-card.medium::before{ background:#fbbf24; }
+  .int-card.low::before   { background:#34d399; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)} }
+
+  /* Severity badge */
+  .sev-badge { padding:3px 10px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase; }
+  .badge-high   { background:rgba(239,68,68,0.12);color:#f87171;border:1px solid rgba(239,68,68,0.25); }
+  .badge-medium { background:rgba(251,191,36,0.12);color:#fbbf24;border:1px solid rgba(251,191,36,0.25); }
+  .badge-low    { background:rgba(52,211,153,0.12);color:#34d399;border:1px solid rgba(52,211,153,0.25); }
+
+  /* Drug name pill */
+  .drug-name { background:rgba(255,255,255,0.08);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:700; }
+
+  /* Medicine pills row */
+  .med-pill { background:rgba(99,102,241,0.1);border:1px solid rgba(129,140,248,0.2);color:#a5b4fc;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px; }
+
+  /* Recommendation box */
+  .rec-box { background:rgba(99,102,241,0.06);border:1px solid rgba(129,140,248,0.15);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;color:#94a3b8;line-height:1.6; }
+  .rec-box strong { color:#a5b4fc; }
+
+  /* CTA */
+  .btn-primary { display:block;width:100%;padding:15px;background:linear-gradient(135deg,#4f46e5,#818cf8);border:none;border-radius:14px;color:#fff;font-family:'Lexend',sans-serif;font-size:15px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;box-shadow:0 6px 24px rgba(99,102,241,0.25);transition:opacity 0.2s; }
+  .btn-primary:hover { opacity:0.9; }
+  .btn-ghost { display:block;width:100%;padding:13px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:14px;color:#64748b;font-family:'Lexend',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;text-align:center;margin-top:10px; }
+  .btn-ghost:hover { color:#a5b4fc;border-color:rgba(129,140,248,0.3); }
+
+  .sec-label { font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#475569;display:flex;align-items:center;gap:8px;margin-bottom:12px; }
+  .sec-label::after { content:'';flex:1;height:1px;background:rgba(255,255,255,0.07); }
+
+  .card { background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:18px; }
+</style>
+</head>
+<body>
+
+<div style="position:fixed;top:-80px;right:-80px;width:280px;height:280px;background:radial-gradient(ellipse,rgba(239,68,68,0.05) 0%,transparent 70%);pointer-events:none;border-radius:50%;z-index:0"></div>
+
+<!-- Topbar -->
+<header class="topbar">
+  <button class="back-btn" onclick="window.location.href='home.html'">
+    <span class="material-symbols-outlined">arrow_back</span>
+  </button>
+  <div>
+    <div style="font-size:15px;font-weight:700">Interaction Analysis</div>
+    <div style="font-size:11px;color:#64748b">Step 2 of 3</div>
+  </div>
+  <div style="margin-left:auto">
+    <button onclick="window.location.href='report.html'"
+            style="background:linear-gradient(135deg,#4f46e5,#818cf8);border:none;border-radius:999px;padding:7px 16px;color:#fff;font-family:'Lexend',sans-serif;font-size:12px;font-weight:700;cursor:pointer">
+      Full Report →
+    </button>
+  </div>
+</header>
+
+<!-- Main -->
+<main style="position:relative;z-index:1;max-width:480px;margin:0 auto;padding:80px 20px 110px">
+
+  <!-- Heading -->
+  <div style="margin-bottom:20px">
+    <h1 style="font-size:24px;font-weight:800;letter-spacing:-0.4px;margin-bottom:4px">Drug Interaction Results</h1>
+    <p id="summaryText" style="color:#64748b;font-size:13px"></p>
+  </div>
+
+  <!-- Medicines analyzed -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="sec-label">💊 Medicines Analyzed</div>
+    <div id="medPillRow" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  </div>
+
+  <!-- Risk banner -->
+  <div class="risk-banner" id="riskBanner">
+    <span id="riskIcon" style="font-size:28px;flex-shrink:0">✅</span>
+    <div>
+      <div class="risk-label" id="riskLabel" style="font-size:18px;font-weight:800;letter-spacing:-0.3px">—</div>
+      <div style="font-size:12px;color:#475569;margin-top:2px">Based on AI drug interaction database</div>
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px;text-align:center">
+      <div id="statDrugs" style="font-size:26px;font-weight:800;line-height:1;margin-bottom:2px">—</div>
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#475569">Medicines</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px;text-align:center">
+      <div id="statInt" style="font-size:26px;font-weight:800;line-height:1;margin-bottom:2px">—</div>
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#475569">Interactions</div>
+    </div>
+  </div>
+
+  <!-- Interaction cards -->
+  <div class="sec-label">⚡ Interaction Details</div>
+  <div id="intList" style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px"></div>
+
+  <!-- CTA -->
+  <button class="btn-primary" onclick="window.location.href='report.html'">📋 View Full Safety Report</button>
+  <button class="btn-ghost"   onclick="window.location.href='home.html'">📷 Scan More / Start Over</button>
+
+</main>
+
+<script src="pg-state.js"></script>
+<script>
+if (!PG.isLoggedIn()) { window.location.replace("signup.html"); }
+PG.buildNav("report");
+
+// ── LOAD DATA ─────────────────────────────────────────────
+const full = PG.getFull();
+
+if (!full.drugs) {
+  PG.toast("No analysis data. Please run a scan first.", "error");
+  setTimeout(() => { window.location.href = "home.html"; }, 2000);
+}
+
+const drugs        = full.drugs        || [];
+const interactions = full.interactions || [];
+const report       = full.report       || {};
+
+// ── MEDICINES ROW ─────────────────────────────────────────
+const pillRow = document.getElementById("medPillRow");
+if (drugs.length === 0) {
+  pillRow.innerHTML = '<span style="color:#475569;font-size:13px">No drugs recorded</span>';
+} else {
+  drugs.forEach(d => {
+    const el = document.createElement("span");
+    el.className = "med-pill";
+    el.textContent = "💊 " + d;
+    pillRow.appendChild(el);
+  });
+}
+
+// ── SUMMARY ───────────────────────────────────────────────
+document.getElementById("summaryText").textContent =
+  `${drugs.length} medicine${drugs.length !== 1 ? "s" : ""} · ${interactions.length} interaction${interactions.length !== 1 ? "s" : ""} detected`;
+
+document.getElementById("statDrugs").textContent = drugs.length;
+document.getElementById("statInt").textContent   = interactions.length;
+
+// ── RISK BANNER ───────────────────────────────────────────
+const riskCls = PG.riskClass(report.overall_risk || "");
+const banner  = document.getElementById("riskBanner");
+banner.className = `risk-banner risk-${riskCls || "none"}`;
+
+const riskIcons  = { high:"🔴", moderate:"🟡", low:"🟢", none:"✅" };
+const riskLabels = {
+  high:     "HIGH RISK — Dangerous Combinations Found",
+  moderate: "MODERATE RISK — Use With Caution",
+  low:      "LOW RISK — Minor Interactions",
+  none:     "NO RISK — All Medicines Appear Safe",
+};
+document.getElementById("riskIcon").textContent  = riskIcons[riskCls]  || "✅";
+document.getElementById("riskLabel").textContent = report.overall_risk  || riskLabels[riskCls] || "SAFE";
+
+// ── INTERACTION CARDS ─────────────────────────────────────
+const list = document.getElementById("intList");
+
+if (interactions.length === 0) {
+  list.innerHTML = `
+    <div style="text-align:center;padding:40px 20px;background:rgba(52,211,153,0.04);border:1px solid rgba(52,211,153,0.15);border-radius:18px">
+      <div style="font-size:52px;margin-bottom:14px">✅</div>
+      <div style="font-size:18px;font-weight:700;color:#34d399;margin-bottom:6px">No Dangerous Interactions Found</div>
+      <div style="font-size:13px;color:#475569;line-height:1.5">These medicines appear safe to take together.<br>Always confirm with your doctor.</div>
+    </div>`;
+} else {
+  interactions.forEach((item, i) => {
+    const sev = PG.severityClass(item.severity);
+    const card = document.createElement("div");
+    card.className = `int-card ${sev}`;
+    card.style.animationDelay = `${i * 0.07}s`;
+
+    card.innerHTML = `
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:8px">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span class="drug-name">${item.drug1 || "?"}</span>
+          <span style="color:#475569;font-size:16px;font-weight:300">+</span>
+          <span class="drug-name">${item.drug2 || "?"}</span>
+        </div>
+        <span class="sev-badge badge-${sev}" style="flex-shrink:0">${item.severity || "?"}</span>
+      </div>
+
+      <div style="font-size:14px;font-weight:700;color:#e2e8f0;margin-bottom:4px">
+        ${item.effect || item.message || "Potential interaction detected"}
+      </div>
+
+      ${item.recommendation ? `
+        <div class="rec-box">
+          <strong>💡 What to do:</strong> ${item.recommendation}
+        </div>` : ""}
+    `;
+    list.appendChild(card);
+  });
+}
+</script>
+</body>
+</html>

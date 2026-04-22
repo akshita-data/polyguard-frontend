@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>PolyGuard – Prescription Scan</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family:'Lexend',sans-serif; background:#0F172A; min-height:100dvh; color:#e2e8f0; padding-bottom:100px; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  .topbar { position:fixed;top:0;left:0;width:100%;z-index:50;height:60px;display:flex;align-items:center;padding:0 20px;gap:12px;background:rgba(15,23,42,0.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.06); }
+  .back-btn { width:36px;height:36px;background:rgba(255,255,255,0.07);border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#94a3b8;flex-shrink:0; }
+
+  /* Upload zone */
+  .upload-zone { border:2px dashed rgba(56,189,248,0.35);border-radius:20px;padding:36px 20px;text-align:center;cursor:pointer;transition:all 0.22s;background:rgba(56,189,248,0.03);position:relative;overflow:hidden; }
+  .upload-zone:hover,.upload-zone.drag-over { border-color:#38bdf8;background:rgba(56,189,248,0.08); }
+  .upload-zone input { position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%; }
+  #previewImg { max-width:100%;max-height:200px;object-fit:contain;border-radius:10px;margin:10px auto 0;display:block; }
+
+  /* Cards */
+  .card { background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:20px;padding:20px;margin-bottom:16px; }
+  .sec-label { font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#475569;display:flex;align-items:center;gap:8px;margin-bottom:14px; }
+  .sec-label::after { content:'';flex:1;height:1px;background:rgba(255,255,255,0.07); }
+
+  /* Drug row */
+  .drug-row { display:flex;align-items:center;justify-content:space-between;background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.15);border-radius:14px;padding:12px 16px;animation:popIn 0.2s ease; }
+  @keyframes popIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+
+  /* Buttons */
+  .btn-primary { width:100%;padding:15px;background:linear-gradient(135deg,#0369a1,#38bdf8);border:none;border-radius:14px;color:#fff;font-family:'Lexend',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s;box-shadow:0 8px 28px rgba(56,189,248,0.25); }
+  .btn-primary:hover { opacity:0.9; }
+  .btn-primary:disabled { opacity:0.4;cursor:not-allowed; }
+  .btn-secondary { width:100%;padding:13px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;color:#94a3b8;font-family:'Lexend',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s; }
+  .btn-secondary:hover { background:rgba(56,189,248,0.1);border-color:rgba(56,189,248,0.4);color:#38bdf8; }
+  .text-input { width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:13px 16px;color:#e2e8f0;font-family:'Lexend',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s; }
+  .text-input:focus { border-color:rgba(56,189,248,0.55); }
+  .text-input::placeholder { color:#475569; }
+
+  /* Step indicator */
+  .step-dot { width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0; }
+  .step-active { background:linear-gradient(135deg,#0369a1,#38bdf8);color:#fff; }
+  .step-done   { background:rgba(52,211,153,0.2);color:#34d399;border:1px solid rgba(52,211,153,0.3); }
+  .step-idle   { background:rgba(255,255,255,0.06);color:#475569; }
+  .step-line   { flex:1;height:2px;background:rgba(255,255,255,0.07);border-radius:999px; }
+
+  /* Highlight extracted text */
+  .highlight-pill { display:inline-block;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.25);color:#fbbf24;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;margin:2px 3px; }
+
+  /* Confidence badge */
+  .conf-badge { font-size:10px;font-weight:700;letter-spacing:0.06em;padding:2px 8px;border-radius:999px; }
+  .conf-high   { background:rgba(52,211,153,0.1);color:#34d399; }
+  .conf-medium { background:rgba(251,191,36,0.1);color:#fbbf24; }
+
+  @keyframes flashCyan { 0%{background:rgba(56,189,248,0.15)}100%{background:rgba(255,255,255,0.03)} }
+  .flash-cyan { animation:flashCyan 1s ease; }
+</style>
+</head>
+<body>
+
+<div style="position:fixed;top:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(ellipse,rgba(56,189,248,0.07) 0%,transparent 70%);pointer-events:none;border-radius:50%;z-index:0"></div>
+
+<!-- Topbar -->
+<header class="topbar">
+  <button class="back-btn" onclick="window.location.href='home.html'">
+    <span class="material-symbols-outlined">arrow_back</span>
+  </button>
+  <div>
+    <div style="font-size:15px;font-weight:700">Prescription Scanner</div>
+    <div style="font-size:11px;color:#64748b">Doctor's parchi → Auto drug list</div>
+  </div>
+  <div style="margin-left:auto">
+    <span id="countBadge" style="display:none;background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.3);color:#38bdf8;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:700">0 found</span>
+  </div>
+</header>
+
+<!-- Main -->
+<main style="position:relative;z-index:1;max-width:480px;margin:0 auto;padding:80px 20px 20px">
+
+  <!-- Step indicator -->
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:24px">
+    <div class="step-dot step-active" id="s1">1</div>
+    <div class="step-line"></div>
+    <div class="step-dot step-idle" id="s2">2</div>
+    <div class="step-line"></div>
+    <div class="step-dot step-idle" id="s3">3</div>
+    <div style="font-size:11px;color:#475569;margin-left:4px" id="stepLabel">Upload Prescription</div>
+  </div>
+
+  <!-- Hero text -->
+  <div style="margin-bottom:20px">
+    <h1 style="font-size:24px;font-weight:800;letter-spacing:-0.4px;margin-bottom:4px">
+      📋 Scan Doctor's <span style="background:linear-gradient(90deg,#0ea5e9,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Prescription</span>
+    </h1>
+    <p style="color:#64748b;font-size:13px;line-height:1.5">Upload a photo of the doctor's handwritten or printed prescription — we'll extract all medicines automatically.</p>
+  </div>
+
+  <!-- ── STEP 1: UPLOAD ── -->
+  <div class="card" id="uploadCard">
+    <div class="sec-label">📷 Upload Prescription Photo</div>
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" accept="image/*" capture="environment"/>
+      <div id="uploadDefault">
+        <div style="font-size:52px;margin-bottom:10px;filter:drop-shadow(0 0 16px rgba(56,189,248,0.4))">📋</div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px">Tap to Upload Prescription</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:12px">Doctor's parchi / printed prescription</div>
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+          <span style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.2);color:#7dd3fc;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600">✅ Handwritten</span>
+          <span style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.2);color:#7dd3fc;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600">✅ Printed</span>
+          <span style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.2);color:#7dd3fc;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600">✅ Hindi + English</span>
+        </div>
+      </div>
+      <div id="uploadPreview" style="display:none">
+        <img id="previewImg" src="" alt="prescription preview"/>
+        <div id="previewLabel" style="margin-top:8px;font-size:12px;color:#38bdf8;font-weight:600;text-align:center"></div>
+      </div>
+    </div>
+
+    <!-- Tips -->
+    <div style="margin-top:14px;padding:12px 14px;background:rgba(251,191,36,0.04);border:1px solid rgba(251,191,36,0.12);border-radius:12px">
+      <div style="font-size:11px;font-weight:700;color:#fbbf24;margin-bottom:6px">💡 Tips for best results</div>
+      <div style="font-size:12px;color:#78716c;line-height:1.7">
+        • Achhi roshni mein photo lo — andhera nahi<br>
+        • Poori parchi frame mein aani chahiye<br>
+        • Blur nahi honi chahiye — steady rakhna<br>
+        • Doctor ka signature area crop kar sakte ho
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: EXTRACTED TEXT (shows after scan) ── -->
+  <div class="card" id="extractedCard" style="display:none">
+    <div class="sec-label">🔍 Extracted from Prescription</div>
+    <div id="extractedText" style="font-size:12px;color:#64748b;line-height:1.8;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:12px;min-height:60px;font-family:monospace;word-break:break-word"></div>
+    <div style="margin-top:8px;font-size:11px;color:#334155">⚡ Highlighted words = detected medicines</div>
+  </div>
+
+  <!-- ── STEP 3: DETECTED MEDICINES LIST ── -->
+  <div class="card" id="detectedCard" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="sec-label" style="margin-bottom:0;flex:1">💊 Detected Medicines</div>
+      <span id="detectedCount" style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.25);color:#34d399;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700">0</span>
+    </div>
+    <div id="detectedList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+
+  <!-- ── MANUAL ADD MISSED DRUG ── -->
+  <div class="card" id="manualCard" style="display:none">
+    <div class="sec-label">✏️ Add Missed Medicine</div>
+    <p style="font-size:12px;color:#475569;margin-bottom:10px">Agar koi medicine detect nahi hui toh manually add karo</p>
+    <div style="display:flex;gap:8px">
+      <input class="text-input" id="manualInput" type="text" placeholder="e.g. Metformin" autocomplete="off" style="flex:1"/>
+      <button onclick="addManual()" style="width:46px;background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.3);border-radius:12px;color:#38bdf8;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">+</button>
+    </div>
+  </div>
+
+  <!-- ── CTA BUTTONS ── -->
+  <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+    <button class="btn-primary" id="addAndCheckBtn" style="display:none" onclick="addAllAndCheck()">
+      ⚡ Add All & Check Interactions
+    </button>
+    <button class="btn-primary" id="addOnlyBtn" style="display:none;background:linear-gradient(135deg,#1d4ed8,#818cf8)" onclick="addAllOnly()">
+      ➕ Add to Medicine List (check later)
+    </button>
+    <button class="btn-secondary" id="rescanBtn" style="display:none" onclick="resetScan()">
+      📷 Rescan / Upload Different Prescription
+    </button>
+    <button class="btn-secondary" onclick="window.location.href='home.html'">
+      ← Back to Scanner
+    </button>
+  </div>
+
+  <!-- Doctor note disclaimer -->
+  <div style="margin-top:20px;padding:14px;background:rgba(56,189,248,0.04);border:1px solid rgba(56,189,248,0.12);border-radius:12px;font-size:11px;color:#334155;text-align:center;line-height:1.6">
+    🩺 Prescription scan assists in identifying medicines — always verify detected names with your doctor or pharmacist before use.
+  </div>
+
+</main>
+
+<script src="pg-state.js"></script>
+<script>
+if (!PG.isLoggedIn()) { window.location.replace("signup.html"); }
+PG.buildNav("scan");
+
+// ── KNOWN DRUGS for frontend matching (mirrors backend) ──────
+const KNOWN_DRUGS = [
+  "paracetamol","ibuprofen","aspirin","warfarin","metformin",
+  "diclofenac","nimesulide","pantoprazole","levocetirizine","doxofylline",
+  "amoxicillin","clavulanic","clarithromycin","ofloxacin","ornidazole",
+  "ambroxol","chlorpheniramine","dextromethorphan","phenylephrine","menthol",
+  "clopidogrel","losartan","amlodipine","atorvastatin","omeprazole",
+  "metoprolol","glimepiride","insulin","furosemide","levothyroxine",
+  "tramadol","azithromycin","cetirizine","montelukast","sertraline",
+  "domperidone","ondansetron","ranitidine","ciprofloxacin","doxycycline"
+];
+
+const BRAND_MAP = {
+  "dolo":"paracetamol","calpol":"paracetamol","nomo":"paracetamol",
+  "crocin":"paracetamol","combiflam":"ibuprofen","brufen":"ibuprofen",
+  "voveran":"diclofenac","volini":"diclofenac","fenak":"diclofenac",
+  "pan":"pantoprazole","pantocid":"pantoprazole","razo":"rabeprazole",
+  "telma":"telmisartan","telmikind":"telmisartan","amlokind":"amlodipine",
+  "atorva":"atorvastatin","storvas":"atorvastatin","lipitor":"atorvastatin",
+  "glycomet":"metformin","glucophage":"metformin","januvia":"sitagliptin",
+  "azithral":"azithromycin","zithromax":"azithromycin","augmentin":"amoxicillin",
+  "zerodol":"aceclofenac","hifenac":"aceclofenac","nimulid":"nimesulide",
+  "montair":"montelukast","singulair":"montelukast","allegra":"fexofenadine",
+  "ecosprin":"aspirin","loprin":"aspirin","deplatt":"clopidogrel",
+  "plavix":"clopidogrel","syndopa":"levodopa","thyronorm":"levothyroxine",
+  "eltroxin":"levothyroxine","stamlo":"amlodipine","amlong":"amlodipine"
+};
+
+let detectedDrugs = [];
+let removedDrugs  = new Set();
+
+// ── SETUP FILE INPUT ──────────────────────────────────────────
+const fileInput  = document.getElementById("fileInput");
+const uploadZone = document.getElementById("uploadZone");
+
+fileInput.addEventListener("change", () => {
+  const f = fileInput.files[0];
+  if (f) handleFile(f);
+});
+uploadZone.addEventListener("dragover",  e => { e.preventDefault(); uploadZone.classList.add("drag-over"); });
+uploadZone.addEventListener("dragleave", ()=> uploadZone.classList.remove("drag-over"));
+uploadZone.addEventListener("drop", e => {
+  e.preventDefault();
+  uploadZone.classList.remove("drag-over");
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith("image/")) handleFile(f);
+});
+
+// ── HANDLE FILE ───────────────────────────────────────────────
+async function handleFile(file) {
+  showPreview(file);
+  setStep(2, "Scanning prescription...");
+  PG.showLoader("📋 Reading prescription... extracting medicine names...");
+
+  try {
+    const fd = new FormData();
+    fd.append("file", file);
+
+    const res = await fetch(`${API_BASE}/scan-prescription`, { method:"POST", body:fd });
+    if (!res.ok) throw new Error(`Server error ${res.status}`);
+
+    const data = await res.json();
+    document.getElementById("extractedText").textContent = data.text;
+    document.getElementById("extractedCard").style.display = "block";
+    PG.hideLoader();
+
+    // Backend se jo drugs aayi
+    let backendDrugs = data.drugs || [];
+
+    // Frontend brand mapping bhi try karo filename se
+    const fnDrugs = matchDrugsFromText(file.name.toLowerCase());
+    backendDrugs  = [...new Set([...backendDrugs, ...fnDrugs])];
+
+    if (backendDrugs.length === 0) {
+      // Demo / fallback: koi drug nahi mili toh common ones suggest karo
+      PG.toast("OCR se exact drugs nahi mili — please manually add or type names.", "error", 5000);
+      setStep(2, "Review & Add Manually");
+      showManualSection();
+      return;
+    }
+
+    detectedDrugs = backendDrugs;
+    renderDetectedList();
+    setStep(3, "Review Detected Medicines");
+    showResultSections();
+    PG.toast(`✅ ${detectedDrugs.length} medicines detected from prescription!`, "success", 4000);
+
+  } catch(err) {
+    PG.hideLoader();
+    console.error(err);
+    PG.toast("Scan failed — backend waking up. Wait 15s & retry.", "error", 5000);
+    setStep(1, "Upload Prescription");
+  }
+
+  fileInput.value = "";
+}
+
+// ── FRONTEND DRUG MATCHER (from text) ────────────────────────
+function matchDrugsFromText(text) {
+  const found = [];
+  for (const [brand, generic] of Object.entries(BRAND_MAP)) {
+    if (text.includes(brand)) found.push(generic);
+  }
+  for (const drug of KNOWN_DRUGS) {
+    if (text.includes(drug)) found.push(drug);
+  }
+  return [...new Set(found)];
+}
+
+// ── SHOW PREVIEW ─────────────────────────────────────────────
+function showPreview(file) {
+  const url = URL.createObjectURL(file);
+  document.getElementById("previewImg").src = url;
+  document.getElementById("previewLabel").textContent = "📄 " + file.name;
+  document.getElementById("uploadDefault").style.display = "none";
+  document.getElementById("uploadPreview").style.display = "block";
+}
+
+// ── RENDER DETECTED LIST ──────────────────────────────────────
+function renderDetectedList() {
+  const list = document.getElementById("detectedList");
+  list.innerHTML = "";
+
+  const active = detectedDrugs.filter((_,i) => !removedDrugs.has(i));
+  document.getElementById("detectedCount").textContent = active.length;
+  document.getElementById("countBadge").textContent = `${active.length} found`;
+  document.getElementById("countBadge").style.display = "inline-block";
+
+  detectedDrugs.forEach((drug, i) => {
+    if (removedDrugs.has(i)) return;
+
+    // Guess confidence based on if it's a known generic
+    const isGeneric = KNOWN_DRUGS.includes(drug.toLowerCase());
+    const confLabel = isGeneric ? "Generic" : "Brand→Generic";
+    const confClass = isGeneric ? "conf-high" : "conf-medium";
+
+    const row = document.createElement("div");
+    row.className = "drug-row";
+    row.id = `drug-row-${i}`;
+    row.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:38px;height:38px;background:rgba(56,189,248,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">💊</div>
+        <div>
+          <div style="font-size:14px;font-weight:700;text-transform:capitalize">${drug}</div>
+          <span class="conf-badge ${confClass}">${confLabel}</span>
+        </div>
+      </div>
+      <button onclick="removeDrug(${i})"
+        style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:5px 10px;color:#f87171;font-family:'Lexend',sans-serif;font-size:12px;font-weight:600;cursor:pointer">
+        Remove
+      </button>`;
+    list.appendChild(row);
+  });
+}
+
+function removeDrug(i) {
+  removedDrugs.add(i);
+  renderDetectedList();
+  PG.toast("Removed from list", "", 1500);
+}
+
+// ── SHOW/HIDE SECTIONS ────────────────────────────────────────
+function showResultSections() {
+  document.getElementById("detectedCard").style.display  = "block";
+  document.getElementById("manualCard").style.display    = "block";
+  document.getElementById("addAndCheckBtn").style.display = "block";
+  document.getElementById("addOnlyBtn").style.display    = "block";
+  document.getElementById("rescanBtn").style.display     = "block";
+  document.getElementById("uploadCard").classList.add("flash-cyan");
+}
+
+function showManualSection() {
+  document.getElementById("manualCard").style.display    = "block";
+  document.getElementById("addAndCheckBtn").style.display = "block";
+  document.getElementById("rescanBtn").style.display     = "block";
+}
+
+// ── MANUAL ADD ─────────────────────────────────────────────
+const manualInput = document.getElementById("manualInput");
+manualInput.addEventListener("keydown", e => { if(e.key==="Enter") addManual(); });
+
+function addManual() {
+  const val = manualInput.value.trim();
+  if (!val) return;
+  const norm = val.charAt(0).toUpperCase() + val.slice(1).toLowerCase();
+
+  // Check if already in list
+  const existing = detectedDrugs.map(d => d.toLowerCase());
+  if (existing.includes(norm.toLowerCase())) {
+    PG.toast("Already in list!", "error", 1500);
+    return;
+  }
+
+  detectedDrugs.push(norm);
+  manualInput.value = "";
+
+  if (document.getElementById("detectedCard").style.display === "none") {
+    document.getElementById("detectedCard").style.display = "block";
+  }
+  renderDetectedList();
+  document.getElementById("addAndCheckBtn").style.display = "block";
+  document.getElementById("addOnlyBtn").style.display = "block";
+  PG.toast(`Added: ${norm}`, "success", 1800);
+}
+
+// ── ADD ALL & CHECK ───────────────────────────────────────────
+async function addAllAndCheck() {
+  const finalDrugs = detectedDrugs.filter((_, i) => !removedDrugs.has(i));
+  if (finalDrugs.length === 0) { PG.toast("No medicines to check!", "error"); return; }
+
+  // Include existing accumulated drugs too
+  PG.addToAccumulated(finalDrugs);
+  const allDrugs = PG.getAccumulated();
+
+  PG.showLoader(`Checking interactions for ${allDrugs.length} medicines...`);
+  document.getElementById("addAndCheckBtn").disabled = true;
+
+  try {
+    const res = await fetch(`${API_BASE}/check`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({ drugs: allDrugs })
+});
+
+    const data = await res.json();
+    PG.saveFull(data);
+    PG.hideLoader();
+    PG.toast(`✅ ${finalDrugs.length} medicines added from prescription!`, "success", 2000);
+    window.location.href = "interaction.html";
+  } catch(err) {
+    PG.hideLoader();
+    document.getElementById("addAndCheckBtn").disabled = false;
+    PG.toast("Backend waking up — wait 15s and retry.", "error", 5000);
+  }
+}
+
+// ── ADD ONLY (no check) ────────────────────────────────────────
+function addAllOnly() {
+  const finalDrugs = detectedDrugs.filter((_, i) => !removedDrugs.has(i));
+  if (finalDrugs.length === 0) { PG.toast("No medicines to add!", "error"); return; }
+
+  PG.addToAccumulated(finalDrugs);
+  PG.toast(`✅ ${finalDrugs.length} medicines added to your list!`, "success", 2500);
+  setTimeout(() => window.location.href = "home.html", 1200);
+}
+
+// ── STEP INDICATOR ────────────────────────────────────────────
+function setStep(num, label) {
+  [1,2,3].forEach(n => {
+    const el = document.getElementById(`s${n}`);
+    el.className = "step-dot " + (n < num ? "step-done" : n === num ? "step-active" : "step-idle");
+    if (n < num) el.textContent = "✓";
+    else el.textContent = n;
+  });
+  document.getElementById("stepLabel").textContent = label;
+}
+
+// ── RESET ─────────────────────────────────────────────────────
+function resetScan() {
+  detectedDrugs = [];
+  removedDrugs  = new Set();
+  fileInput.value = "";
+  document.getElementById("uploadDefault").style.display = "block";
+  document.getElementById("uploadPreview").style.display = "none";
+  document.getElementById("detectedCard").style.display  = "none";
+  document.getElementById("manualCard").style.display    = "none";
+  document.getElementById("extractedCard").style.display = "none";
+  document.getElementById("addAndCheckBtn").style.display = "none";
+  document.getElementById("addOnlyBtn").style.display    = "none";
+  document.getElementById("rescanBtn").style.display     = "none";
+  document.getElementById("countBadge").style.display    = "none";
+  setStep(1, "Upload Prescription");
+}
+
+
+</script>
+</body>
+</html>

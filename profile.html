@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>PolyGuard – Profile</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family:'Lexend',sans-serif; background:#0F172A; min-height:100dvh; color:#e2e8f0; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  .topbar { position:fixed;top:0;left:0;width:100%;z-index:50;display:flex;align-items:center;padding:0 20px;height:60px;background:rgba(15,23,42,0.8);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.05); }
+  .botnav { position:fixed;bottom:0;left:0;width:100%;z-index:50;display:flex;justify-content:space-around;align-items:center;padding:10px 0 20px;background:rgba(15,23,42,0.85);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,0.05); }
+  .nav-item { display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 12px;color:#475569; }
+  .nav-item.active { color:#818cf8; }
+  .nav-item .nav-label { font-size:11px;font-weight:600; }
+  .card { background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:20px;padding:20px; }
+  .info-row { display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.06); }
+  .info-row:last-child { border-bottom:none;padding-bottom:0; }
+  .info-icon { width:36px;height:36px;background:rgba(99,102,241,0.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .info-label { font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#475569;margin-bottom:2px; }
+  .info-val { font-size:15px;font-weight:600; }
+  .drug-pill { display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:500; }
+  .section-label { font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#475569;display:flex;align-items:center;gap:8px;margin-bottom:12px; }
+  .section-label::after { content:'';flex:1;height:1px;background:rgba(255,255,255,0.07); }
+  .action-btn { width:100%;padding:14px;border-radius:14px;font-family:'Lexend',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px; }
+  .action-primary { background:linear-gradient(135deg,#4f46e5,#818cf8);border:none;color:#fff;box-shadow:0 6px 24px rgba(99,102,241,0.25); }
+  .action-danger { background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);color:#f87171; }
+  .action-danger:hover { background:rgba(239,68,68,0.12); }
+  .stat-mini { background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px;text-align:center;flex:1; }
+  .stat-mini-val { font-size:22px;font-weight:800;line-height:1;margin-bottom:2px; }
+  .stat-mini-label { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#475569; }
+</style>
+</head>
+<body>
+
+<div style="position:fixed;top:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(ellipse,rgba(99,102,241,0.06) 0%,transparent 70%);pointer-events:none;z-index:0;border-radius:50%"></div>
+
+<!-- Topbar -->
+<header class="topbar">
+  <span style="font-size:17px;font-weight:800;background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">🛡️ PolyGuard</span>
+  <div style="margin-left:auto;display:flex;gap:8px">
+    <button onclick="window.location.href='home.html'" style="background:rgba(99,102,241,0.15);border:1px solid rgba(129,140,248,0.25);border-radius:10px;padding:7px 14px;color:#a5b4fc;font-family:'Lexend',sans-serif;font-size:12px;font-weight:700;cursor:pointer">+ New Scan</button>
+  </div>
+</header>
+
+<!-- Main -->
+<main style="position:relative;z-index:1;max-width:480px;margin:0 auto;padding:80px 20px 110px">
+
+  <!-- Avatar + Name -->
+  <div style="text-align:center;margin-bottom:28px">
+    <div id="avatarCircle" style="width:80px;height:80px;background:linear-gradient(135deg,#4f46e5,#818cf8);border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;margin:0 auto 14px;box-shadow:0 0 40px rgba(99,102,241,0.3)"></div>
+    <div id="profileName"  style="font-size:24px;font-weight:800;letter-spacing:-0.3px;margin-bottom:4px">—</div>
+    <div id="profileEmail" style="font-size:13px;color:#64748b"></div>
+  </div>
+
+  <!-- Stats row -->
+  <div style="display:flex;gap:10px;margin-bottom:24px">
+    <div class="stat-mini">
+      <div class="stat-mini-val" id="statDrugsScanned">—</div>
+      <div class="stat-mini-label">Drugs Scanned</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-val" id="statInteractions">—</div>
+      <div class="stat-mini-label">Interactions</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-val" id="statRisk" style="font-size:14px">—</div>
+      <div class="stat-mini-label">Risk Level</div>
+    </div>
+  </div>
+
+  <!-- Personal info -->
+  <div style="margin-bottom:20px">
+    <div class="section-label">👤 Personal Details</div>
+    <div class="card">
+      <div class="info-row">
+        <div class="info-icon"><span class="material-symbols-outlined" style="color:#818cf8;font-size:18px">person</span></div>
+        <div><div class="info-label">Name</div><div class="info-val" id="infoName">—</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon"><span class="material-symbols-outlined" style="color:#818cf8;font-size:18px">cake</span></div>
+        <div><div class="info-label">Age</div><div class="info-val" id="infoAge">—</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon"><span class="material-symbols-outlined" style="color:#818cf8;font-size:18px">wc</span></div>
+        <div><div class="info-label">Gender</div><div class="info-val" id="infoGender">—</div></div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon"><span class="material-symbols-outlined" style="color:#818cf8;font-size:18px">email</span></div>
+        <div><div class="info-label">Email</div><div class="info-val" id="infoEmail" style="font-size:13px;word-break:break-all">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Last scan medicines -->
+  <div style="margin-bottom:20px">
+    <div class="section-label">💊 Last Scanned Medicines</div>
+    <div class="card">
+      <div id="scannedDrugs" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- Regular medicines (from signup2) -->
+  <div style="margin-bottom:24px">
+    <div class="section-label" style="justify-content:space-between">
+      <span>💉 My Regular Medicines</span>
+      <button onclick="window.location.href='signup2.html'" style="background:none;border:none;color:#818cf8;font-family:'Lexend',sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:0.05em">EDIT</button>
+    </div>
+    <div class="card">
+      <div id="regularDrugs" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <button class="action-btn action-primary" onclick="window.location.href='home.html'">
+      <span class="material-symbols-outlined">document_scanner</span> Start New Scan
+    </button>
+    <button class="action-btn" onclick="window.location.href='report.html'" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#94a3b8">
+      <span class="material-symbols-outlined" style="font-size:18px">description</span> View Last Report
+    </button>
+    <button class="action-btn action-danger" id="clearBtn">
+      <span class="material-symbols-outlined" style="font-size:18px">delete</span> Clear All Data
+    </button>
+  </div>
+
+</main>
+
+<script src="pg-state.js"></script>
+<script>
+if (!PG.isLoggedIn()) { window.location.replace("signup.html"); }
+PG.buildNav("profile");
+
+const user         = PG.getUser();
+const full         = PG.getFull();
+const report       = full.report       || {};
+const drugs        = PG.getAccumulated();   // ← show ALL accumulated, not just last /check
+const interactions = full.interactions || [];
+const manual       = PG.getManualDrugs();
+
+// Avatar & header
+const initials = (user.name || "U").split(" ").map(w => w[0]).join("").substring(0, 2).toUpperCase();
+document.getElementById("avatarCircle").textContent = initials;
+document.getElementById("profileName").textContent  = user.name  || "—";
+document.getElementById("profileEmail").textContent = user.email || "—";
+
+// Stats
+document.getElementById("statDrugsScanned").textContent = drugs.length || "0";
+document.getElementById("statInteractions").textContent  = interactions.length || "0";
+const riskCls = PG.riskClass(report.overall_risk || "");
+const riskColors = { high:"#f87171", moderate:"#fbbf24", low:"#34d399", none:"#34d399" };
+const statRisk = document.getElementById("statRisk");
+statRisk.textContent = report.overall_risk ? report.overall_risk.split(" ")[0] : "—";
+statRisk.style.color = riskColors[riskCls] || "#94a3b8";
+
+// Personal info
+document.getElementById("infoName").textContent   = user.name   || "—";
+document.getElementById("infoAge").textContent    = user.age    || "—";
+document.getElementById("infoGender").textContent = user.gender || "—";
+document.getElementById("infoEmail").textContent  = user.email  || "—";
+
+// Scanned drugs
+const scannedContainer = document.getElementById("scannedDrugs");
+if (drugs.length === 0) {
+  scannedContainer.innerHTML = '<span style="font-size:13px;color:#475569">No medicines scanned yet. <a href="home.html" style="color:#818cf8;text-decoration:none">Scan now →</a></span>';
+} else {
+  drugs.forEach(d => {
+    const el = document.createElement("div");
+    el.className = "drug-pill";
+    el.innerHTML = `💊 ${d}`;
+    scannedContainer.appendChild(el);
+  });
+}
+
+// Regular drugs
+const regularContainer = document.getElementById("regularDrugs");
+if (manual.length === 0) {
+  regularContainer.innerHTML = '<span style="font-size:13px;color:#475569">None added. <a href="signup2.html" style="color:#818cf8;text-decoration:none">Add now →</a></span>';
+} else {
+  manual.forEach(d => {
+    const el = document.createElement("div");
+    el.className = "drug-pill";
+    el.innerHTML = `💉 ${d}`;
+    regularContainer.appendChild(el);
+  });
+}
+
+// Clear data
+document.getElementById("clearBtn").addEventListener("click", () => {
+  if (confirm("Clear all data? You will be logged out and all scan history will be deleted.")) {
+    localStorage.clear();
+    window.location.href = "signup.html";
+  }
+});
+</script>
+</body>
+</html>

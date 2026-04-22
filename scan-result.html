@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>PolyGuard – Review Medicines</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family:'Lexend',sans-serif; background:#0F172A; min-height:100dvh; color:#e2e8f0; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  .topbar { position:fixed;top:0;left:0;width:100%;z-index:50;display:flex;align-items:center;padding:0 20px;height:60px;background:rgba(15,23,42,0.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.06);gap:12px; }
+  .back-btn { width:36px;height:36px;background:rgba(255,255,255,0.07);border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#94a3b8;flex-shrink:0; }
+  .drug-row { display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px 16px;animation:fadeIn 0.2s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)} }
+  .text-input { width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px 14px;color:#e2e8f0;font-family:'Lexend',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s; }
+  .text-input:focus { border-color:rgba(129,140,248,0.5); }
+  .text-input::placeholder { color:#475569; }
+  .btn-primary { width:100%;padding:15px;background:linear-gradient(135deg,#4f46e5,#818cf8);border:none;border-radius:14px;color:#fff;font-family:'Lexend',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s,transform 0.15s;box-shadow:0 6px 24px rgba(99,102,241,0.25); }
+  .btn-primary:hover { opacity:0.9; }
+  .btn-primary:active { transform:scale(0.98); }
+  .btn-primary:disabled { opacity:0.4;cursor:not-allowed;transform:none; }
+  .btn-ghost { width:100%;padding:13px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:14px;color:#64748b;font-family:'Lexend',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s; }
+  .btn-ghost:hover { background:rgba(99,102,241,0.1);color:#a5b4fc;border-color:rgba(129,140,248,0.3); }
+  .card { background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:18px; }
+  .sec-label { font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#475569;margin-bottom:12px; }
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<header class="topbar">
+  <button class="back-btn" onclick="window.location.href='home.html'">
+    <span class="material-symbols-outlined">arrow_back</span>
+  </button>
+  <div>
+    <div style="font-size:15px;font-weight:700">Review Medicines</div>
+    <div style="font-size:11px;color:#64748b">Edit list before checking</div>
+  </div>
+  <div style="margin-left:auto">
+    <span id="countBadge" style="background:rgba(99,102,241,0.15);border:1px solid rgba(129,140,248,0.25);color:#a5b4fc;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:700">0 medicines</span>
+  </div>
+</header>
+
+<!-- Main -->
+<main style="position:relative;max-width:480px;margin:0 auto;padding:80px 20px 100px">
+
+  <h1 style="font-size:22px;font-weight:800;margin-bottom:6px">All Accumulated Medicines</h1>
+  <p style="color:#64748b;font-size:13px;margin-bottom:20px">Remove incorrect entries or add missing ones.</p>
+
+  <!-- Drug list -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="sec-label">💊 Medicine List</div>
+    <div id="drugList" style="display:flex;flex-direction:column;gap:10px">
+      <div style="text-align:center;padding:32px;color:#475569;font-size:14px">Loading...</div>
+    </div>
+  </div>
+
+  <!-- Add missing -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="sec-label">+ Add Missing Medicine</div>
+    <div style="display:flex;gap:8px">
+      <input class="text-input" id="addInput" type="text" placeholder="e.g. Warfarin" autocomplete="off" style="flex:1"/>
+      <button onclick="addMed()" style="width:46px;background:rgba(99,102,241,0.15);border:1px solid rgba(129,140,248,0.3);border-radius:12px;color:#a5b4fc;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">+</button>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <button class="btn-primary" id="checkBtn" onclick="goCheck()">⚡ Check Interactions</button>
+    <button class="btn-ghost"   onclick="window.location.href='home.html'">📷 Scan More Strips</button>
+  </div>
+
+</main>
+
+<script src="pg-state.js"></script>
+<script>
+if (!PG.isLoggedIn()) { window.location.replace("signup.html"); }
+PG.buildNav("scan");
+
+let drugs = PG.getAccumulated();
+
+function updateBadge() {
+  document.getElementById("countBadge").textContent = `${drugs.length} medicine${drugs.length !== 1 ? "s" : ""}`;
+}
+
+function render() {
+  const list = document.getElementById("drugList");
+  updateBadge();
+
+  if (drugs.length === 0) {
+    list.innerHTML = `
+      <div style="text-align:center;padding:32px">
+        <div style="font-size:36px;margin-bottom:10px">🔍</div>
+        <div style="font-size:14px;font-weight:600;color:#475569">No medicines yet</div>
+        <div style="font-size:12px;color:#334155;margin-top:4px">Go back and scan a strip or add manually</div>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = "";
+  drugs.forEach((d, i) => {
+    const row = document.createElement("div");
+    row.className = "drug-row";
+    row.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;background:rgba(99,102,241,0.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px">💊</div>
+        <div style="font-size:14px;font-weight:700">${d}</div>
+      </div>
+      <button onclick="remove(${i})"
+              style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:5px 10px;color:#f87171;font-family:'Lexend',sans-serif;font-size:12px;font-weight:600;cursor:pointer">
+        Remove
+      </button>`;
+    list.appendChild(row);
+  });
+}
+
+function remove(i) {
+  drugs.splice(i, 1);
+  PG.saveAccumulated(drugs);
+  render();
+}
+
+const addInput = document.getElementById("addInput");
+addInput.addEventListener("keydown", e => { if (e.key === "Enter") addMed(); });
+
+function addMed() {
+  const val = addInput.value.trim();
+  if (!val) return;
+  const norm = val.charAt(0).toUpperCase() + val.slice(1).toLowerCase();
+  if (!drugs.map(d => d.toLowerCase()).includes(norm.toLowerCase())) {
+    drugs.push(norm);
+    PG.saveAccumulated(drugs);
+  }
+  addInput.value = "";
+  render();
+  PG.toast(`Added: ${norm}`, "success", 1800);
+}
+
+async function goCheck() {
+  if (drugs.length === 0) {
+    PG.toast("Add at least one medicine", "error");
+    return;
+  }
+
+  const btn = document.getElementById("checkBtn");
+  btn.disabled = true;
+  btn.textContent = "Checking...";
+  PG.showLoader("Checking all drug interactions...");
+
+  try {
+    const res = await fetch(`${API_BASE}/check`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ drugs })
+    });
+
+    if (!res.ok) throw new Error(`Server error ${res.status}`);
+
+    const data = await res.json();
+    PG.saveFull(data);
+    PG.hideLoader();
+    window.location.href = "interaction.html";
+
+  } catch (err) {
+    PG.hideLoader();
+    btn.disabled = false;
+    btn.textContent = "⚡ Check Interactions";
+    console.error(err);
+    PG.toast("Backend is waking up — wait 15 seconds and retry.", "error", 5000);
+  }
+}
+
+render();
+</script>
+</body>
+</html>

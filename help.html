@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>PolyGuard – Help & FAQ</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family:'Lexend',sans-serif; background:#0F172A; min-height:100dvh; color:#e2e8f0; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  .topbar { position:fixed;top:0;left:0;width:100%;z-index:50;display:flex;align-items:center;padding:0 20px;height:60px;background:rgba(15,23,42,0.8);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.05); }
+  .botnav { position:fixed;bottom:0;left:0;width:100%;z-index:50;display:flex;justify-content:space-around;align-items:center;padding:10px 0 20px;background:rgba(15,23,42,0.85);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,0.05); }
+  .nav-item { display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 12px;color:#475569; }
+  .nav-item.active { color:#818cf8; }
+  .nav-item .nav-label { font-size:11px;font-weight:600; }
+
+  /* FAQ accordion */
+  .faq-item { background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:16px;overflow:hidden;transition:border-color 0.2s; }
+  .faq-item.open { border-color:rgba(129,140,248,0.3); }
+  .faq-header { display:flex;align-items:center;justify-content:space-between;padding:16px 18px;cursor:pointer;gap:12px;user-select:none; }
+  .faq-title { font-size:14px;font-weight:700;line-height:1.4;flex:1; }
+  .faq-icon { font-size:20px;color:#475569;transition:transform 0.25s;flex-shrink:0; }
+  .faq-item.open .faq-icon { transform:rotate(180deg);color:#818cf8; }
+  .faq-body { display:none;padding:0 18px 16px;font-size:13px;color:#94a3b8;line-height:1.6;border-top:1px solid rgba(255,255,255,0.06); }
+  .faq-item.open .faq-body { display:block; }
+
+  /* Flow steps */
+  .flow-step { display:flex;gap:14px;align-items:flex-start;padding:12px 0; }
+  .flow-num { width:32px;height:32px;background:linear-gradient(135deg,#4f46e5,#818cf8);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0; }
+  .flow-conn { width:2px;height:20px;background:rgba(129,140,248,0.2);margin:4px 0 4px 15px; }
+
+  /* WA button */
+  .wa-btn { width:100%;padding:16px;background:linear-gradient(135deg,#25D366,#128C7E);border:none;border-radius:14px;color:#fff;font-family:'Lexend',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity 0.2s; }
+  .wa-btn:hover { opacity:0.9; }
+  .section-label { font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#475569;display:flex;align-items:center;gap:8px;margin-bottom:12px; }
+  .section-label::after { content:'';flex:1;height:1px;background:rgba(255,255,255,0.07); }
+</style>
+</head>
+<body>
+
+<div style="position:fixed;bottom:-80px;left:-80px;width:300px;height:300px;background:radial-gradient(ellipse,rgba(34,197,94,0.05) 0%,transparent 70%);pointer-events:none;z-index:0;border-radius:50%"></div>
+
+<!-- Topbar -->
+<header class="topbar">
+  <span style="font-size:17px;font-weight:800;background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">🛡️ PolyGuard</span>
+  <div style="margin-left:auto">
+    <button onclick="window.location.href='home.html'" style="background:rgba(99,102,241,0.15);border:1px solid rgba(129,140,248,0.25);border-radius:10px;padding:7px 14px;color:#a5b4fc;font-family:'Lexend',sans-serif;font-size:12px;font-weight:700;cursor:pointer">Scan →</button>
+  </div>
+</header>
+
+<!-- Main -->
+<main style="position:relative;z-index:1;max-width:480px;margin:0 auto;padding:80px 20px 110px">
+
+  <!-- Hero -->
+  <div style="margin-bottom:28px">
+    <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px">How can we<br><span style="background:linear-gradient(90deg,#34d399,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">help?</span> 💬</h1>
+    <p style="color:#64748b;font-size:14px;line-height:1.5">Find answers about medicine safety and how the scanner works.</p>
+  </div>
+
+  <!-- App Flow -->
+  <div style="margin-bottom:28px">
+    <div class="section-label">🔄 How the App Works</div>
+    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:18px">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div><div style="font-size:13px;font-weight:700;margin-bottom:2px">Sign Up</div><div style="font-size:12px;color:#64748b">Enter your name, age, and regular medicines</div></div>
+      </div>
+      <div class="flow-conn"></div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div><div style="font-size:13px;font-weight:700;margin-bottom:2px">Scan or Type</div><div style="font-size:12px;color:#64748b">Upload a medicine strip photo or enter names manually</div></div>
+      </div>
+      <div class="flow-conn"></div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div><div style="font-size:13px;font-weight:700;margin-bottom:2px">Review Medicines</div><div style="font-size:12px;color:#64748b">Confirm detected drugs, add any that were missed</div></div>
+      </div>
+      <div class="flow-conn"></div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div><div style="font-size:13px;font-weight:700;margin-bottom:2px">See Interactions</div><div style="font-size:12px;color:#64748b">Color-coded risk cards — green, yellow, red</div></div>
+      </div>
+      <div class="flow-conn"></div>
+      <div class="flow-step">
+        <div class="flow-num">5</div>
+        <div><div style="font-size:13px;font-weight:700;margin-bottom:2px">Full Report</div><div style="font-size:12px;color:#64748b">Print or save a complete safety PDF report</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div style="margin-bottom:28px">
+    <div class="section-label">❓ Frequently Asked Questions</div>
+    <div style="display:flex;flex-direction:column;gap:10px" id="faqList"></div>
+  </div>
+
+  <!-- WhatsApp support -->
+  <div style="margin-bottom:20px">
+    <div class="section-label">💬 Support</div>
+    <button class="wa-btn" onclick="window.open('https://wa.me/918800000000?text=Hi%2C%20I%20need%20help%20with%20PolyGuard','_blank')">
+      <span style="font-size:20px">💬</span> Contact on WhatsApp
+    </button>
+  </div>
+
+  <!-- Disclaimer -->
+  <div style="padding:14px;background:rgba(251,191,36,0.04);border:1px solid rgba(251,191,36,0.15);border-radius:12px;font-size:11px;color:#78716c;text-align:center;line-height:1.6">
+    ⚠️ PolyGuard is for informational purposes only. Always consult a licensed doctor or pharmacist for medical decisions.
+  </div>
+
+</main>
+
+<script src="pg-state.js"></script>
+<script>
+PG.buildNav("help");
+const FAQS = [
+  { q: "Does this replace a doctor?", a: "No. PolyGuard is purely informational. Always consult a qualified doctor or pharmacist before making changes to your medication." },
+  { q: "How does the scanner detect medicines?", a: "We use OCR (text recognition) on your photo to extract medicine names. The image is sent to our backend which identifies drugs and checks our interaction database." },
+  { q: "क्या यह ऐप हिंदी में काम करता है?", a: "फिलहाल हमारी मुख्य भाषा English है। Hindi support जल्द आ रही है। आप दवाइयों के generic नाम English में टाइप कर सकते हैं।" },
+  { q: "Is my health data private?", a: "Yes. All your data is stored only on your device using localStorage. Nothing is sent to any server except the medicine image/names for the interaction check." },
+  { q: "What if the scan misses a medicine?", a: "On the Scan Result screen, you can manually add any medicine the scanner missed before checking interactions." },
+  { q: "Which medicines are covered?", a: "Our database includes common medicines: pain relievers (paracetamol, ibuprofen, diclofenac), antibiotics, antidiabetics, antihypertensives, anticoagulants, and more. The list is growing continuously." },
+  { q: "What do the colors mean?", a: "🟢 Green = Low or no risk. 🟡 Yellow = Moderate caution needed. 🔴 Red = High risk — avoid combination without doctor supervision." },
+  { q: "Can I save or print my report?", a: "Yes! On the Report screen, tap 'Print / Save PDF' to download the report as a PDF or print it for your doctor." },
+  { q: "What if the backend is slow?", a: "Our backend runs on a free-tier server and may take 10–30 seconds to wake up on the first request. Please wait for the spinner to complete." },
+];
+
+const faqList = document.getElementById("faqList");
+
+FAQS.forEach((f, i) => {
+  const item = document.createElement("div");
+  item.className = "faq-item";
+  item.innerHTML = `
+    <div class="faq-header">
+      <div class="faq-title">${f.q}</div>
+      <span class="material-symbols-outlined faq-icon">expand_more</span>
+    </div>
+    <div class="faq-body" style="padding-top:12px">${f.a}</div>
+  `;
+  item.querySelector(".faq-header").addEventListener("click", () => {
+    const isOpen = item.classList.contains("open");
+    // Close all
+    document.querySelectorAll(".faq-item").forEach(el => el.classList.remove("open"));
+    if (!isOpen) item.classList.add("open");
+  });
+  faqList.appendChild(item);
+});
+</script>
+</body>
+</html>

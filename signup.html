@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>PolyGuard – Get Started</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        "primary-container":"#131b2e","on-primary-container":"#7c839b",
+        "surface":"#faf8ff","surface-container-lowest":"#ffffff",
+        "surface-container-low":"#f2f3ff","surface-container-high":"#e2e7ff",
+        "surface-container":"#eaedff","on-surface":"#131b2e",
+        "on-surface-variant":"#45464d","outline-variant":"#c6c6cd",
+        "primary-fixed-dim":"#bec6e0","secondary":"#006e2f",
+        "secondary-container":"#6bff8f","on-secondary-container":"#007432",
+        "on-tertiary-container":"#ef4444","tertiary-container":"#410004",
+        "error":"#ba1a1a","error-container":"#ffdad6","on-error":"#ffffff"
+      },
+      fontFamily: { headline:["Lexend"], body:["Lexend"], label:["Lexend"] }
+    }
+  }
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Lexend', sans-serif; background: #0F172A; min-height: 100dvh; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  input { -webkit-appearance: none; }
+  .field-wrap { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 14px 18px; transition: border-color 0.2s; }
+  .field-wrap:focus-within { border-color: rgba(129,140,248,0.6); }
+  .field-wrap label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
+  .field-wrap input { width: 100%; background: transparent; border: none; outline: none; font-family: 'Lexend',sans-serif; font-size: 16px; font-weight: 500; color: #e2e8f0; }
+  .field-wrap input::placeholder { color: #475569; }
+  .pill-btn { background: linear-gradient(135deg, #4f46e5, #818cf8); border: none; border-radius: 999px; color: #fff; font-family: 'Lexend',sans-serif; font-size: 16px; font-weight: 700; padding: 16px; width: 100%; cursor: pointer; transition: opacity 0.2s, transform 0.15s; }
+  .pill-btn:hover { opacity: 0.92; }
+  .pill-btn:active { transform: scale(0.98); }
+  .glow-ring { position: fixed; border-radius: 50%; pointer-events: none; }
+</style>
+</head>
+<body class="text-white flex flex-col items-center justify-start min-h-dvh pb-10">
+
+<!-- Atmospheric glows -->
+<div class="glow-ring" style="width:500px;height:500px;top:-150px;right:-150px;background:radial-gradient(ellipse,rgba(99,102,241,0.08) 0%,transparent 70%);"></div>
+<div class="glow-ring" style="width:400px;height:400px;bottom:-100px;left:-100px;background:radial-gradient(ellipse,rgba(34,197,94,0.05) 0%,transparent 70%);"></div>
+
+<div class="w-full max-w-md px-5 pt-16">
+
+  <!-- Logo -->
+  <div class="flex items-center gap-3 mb-10">
+    <div style="width:42px;height:42px;background:linear-gradient(135deg,#4f46e5,#818cf8);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 24px rgba(99,102,241,0.4)">🛡️</div>
+    <div>
+      <div style="font-size:20px;font-weight:800;background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">PolyGuard</div>
+      <div style="font-size:11px;color:#64748b;letter-spacing:0.08em">Medicine Safety</div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="mb-8">
+    <div class="flex justify-between items-center mb-2">
+      <span style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#64748b">Step 1 of 2 · Personal Details</span>
+      <span style="font-size:13px;font-weight:700;color:#818cf8">50%</span>
+    </div>
+    <div style="height:4px;background:rgba(255,255,255,0.07);border-radius:999px;overflow:hidden">
+      <div style="height:100%;width:50%;background:linear-gradient(90deg,#4f46e5,#818cf8);border-radius:999px"></div>
+    </div>
+  </div>
+
+  <!-- Heading -->
+  <div class="mb-8">
+    <h1 style="font-size:32px;font-weight:800;line-height:1.1;letter-spacing:-0.5px;margin-bottom:8px">Let's get<br>started 👋</h1>
+    <p style="color:#64748b;font-size:15px;line-height:1.5">Tell us a bit about yourself so we can personalize your experience.</p>
+  </div>
+
+  <!-- Form -->
+  <div style="display:flex;flex-direction:column;gap:14px">
+
+    <div class="field-wrap">
+      <label for="full_name">Full Name</label>
+      <input id="full_name" type="text" placeholder="e.g. Ramesh Kumar" autocomplete="name"/>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="field-wrap">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="name@example.com" autocomplete="email"/>
+      </div>
+      <div class="field-wrap">
+        <label for="age">Age</label>
+        <input id="age" type="number" placeholder="28" min="1" max="120"/>
+      </div>
+    </div>
+
+    <div class="field-wrap">
+      <label for="gender">Gender</label>
+      <select id="gender" style="width:100%;background:transparent;border:none;outline:none;font-family:'Lexend',sans-serif;font-size:15px;font-weight:500;color:#e2e8f0;-webkit-appearance:none;">
+        <option value="" style="background:#1e293b">Select...</option>
+        <option value="Male" style="background:#1e293b">Male</option>
+        <option value="Female" style="background:#1e293b">Female</option>
+        <option value="Other" style="background:#1e293b">Other</option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- Quote card -->
+  <div style="margin-top:28px;padding:18px;background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.15);border-radius:16px">
+    <p style="font-size:13px;color:#94a3b8;line-height:1.6;font-style:italic">"Your health data stays on your device. We never share your personal information."</p>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:8px">
+      <span class="material-symbols-outlined" style="font-size:14px;color:#818cf8">lock</span>
+      <span style="font-size:11px;color:#818cf8;font-weight:700">End-to-end encrypted</span>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <button class="pill-btn" id="nextBtn" style="margin-top:28px">
+    Continue →
+  </button>
+
+  <p style="text-align:center;margin-top:14px;font-size:12px;color:#475569">
+    Already set up? <a href="home.html" style="color:#818cf8;text-decoration:none;font-weight:600">Go to Scanner</a>
+  </p>
+
+</div>
+
+<script src="pg-state.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  // If already signed up, go to home
+  if (PG.isLoggedIn()) {
+    window.location.replace("home.html");
+    return;
+  }
+
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    const name   = document.getElementById("full_name").value.trim();
+    const email  = document.getElementById("email").value.trim();
+    const age    = document.getElementById("age").value.trim();
+    const gender = document.getElementById("gender").value;
+
+    if (!name)  { PG.toast("Please enter your name", "error"); return; }
+    if (!email || !email.includes("@")) { PG.toast("Enter a valid email", "error"); return; }
+    if (!age || isNaN(age) || +age < 1) { PG.toast("Enter a valid age", "error"); return; }
+
+    PG.saveUser({ name, email, age, gender });
+    window.location.href = "signup2.html";
+  });
+
+});
+</script>
+</body>
+</html>

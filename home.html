@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>PolyGuard – Scan Medicines</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Lexend', sans-serif; background: #0F172A; min-height: 100dvh; color: #e2e8f0; padding-bottom: 90px; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+
+  /* Topbar */
+  .topbar { position:fixed;top:0;left:0;width:100%;z-index:50;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:rgba(15,23,42,0.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.06); }
+
+  /* Upload zone */
+  .upload-zone { border:2px dashed rgba(129,140,248,0.35);border-radius:20px;padding:36px 20px;text-align:center;cursor:pointer;transition:all 0.22s;background:rgba(99,102,241,0.03);position:relative;overflow:hidden; }
+  .upload-zone:hover,.upload-zone.drag-over { border-color:#818cf8;background:rgba(99,102,241,0.08); }
+  .upload-zone input { position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%; }
+
+  /* Drug tag */
+  .drug-tag { display:inline-flex;align-items:center;gap:8px;background:rgba(99,102,241,0.14);border:1px solid rgba(129,140,248,0.3);color:#a5b4fc;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;animation:tagPop 0.2s ease; }
+  @keyframes tagPop { from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1} }
+  .drug-tag .remove { background:none;border:none;color:rgba(248,113,113,0.6);font-size:18px;cursor:pointer;padding:0;line-height:1;transition:color 0.15s; }
+  .drug-tag .remove:hover { color:#f87171; }
+
+  /* Inputs */
+  .text-input { width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:13px 16px;color:#e2e8f0;font-family:'Lexend',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s; }
+  .text-input:focus { border-color:rgba(129,140,248,0.55); }
+  .text-input::placeholder { color:#475569; }
+
+  /* Buttons */
+  .btn-primary { width:100%;padding:15px;background:linear-gradient(135deg,#4f46e5,#818cf8);border:none;border-radius:14px;color:#fff;font-family:'Lexend',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s,transform 0.15s;box-shadow:0 8px 28px rgba(99,102,241,0.3); }
+  .btn-primary:hover { opacity:0.9; }
+  .btn-primary:active { transform:scale(0.98); }
+  .btn-primary:disabled { opacity:0.4;cursor:not-allowed;transform:none; }
+
+  .btn-secondary { width:100%;padding:13px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;color:#94a3b8;font-family:'Lexend',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s; }
+  .btn-secondary:hover { background:rgba(99,102,241,0.12);border-color:rgba(129,140,248,0.4);color:#a5b4fc; }
+
+  .btn-danger-sm { background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:10px;padding:6px 12px;color:#f87171;font-family:'Lexend',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s; }
+  .btn-danger-sm:hover { background:rgba(239,68,68,0.16); }
+
+  /* Card */
+  .card { background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:20px;padding:20px;margin-bottom:16px; }
+
+  /* Scan success flash */
+  @keyframes flashGreen { 0%{background:rgba(52,211,153,0.15)}100%{background:rgba(255,255,255,0.03)} }
+  .flash-success { animation: flashGreen 1s ease; }
+
+  /* Section label */
+  .sec-label { font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#475569;display:flex;align-items:center;gap:8px;margin-bottom:12px; }
+  .sec-label::after { content:'';flex:1;height:1px;background:rgba(255,255,255,0.07); }
+
+  /* Scan counter badge */
+  .scan-badge { background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.25);color:#34d399;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:700;letter-spacing:0.06em; }
+
+  /* Preview image */
+  #previewImg { max-width:100%;max-height:140px;object-fit:contain;border-radius:10px;margin:10px auto 0;display:block; }
+
+  /* Glow */
+  .glow { position:fixed;border-radius:50%;pointer-events:none;z-index:0; }
+</style>
+</head>
+<body>
+
+<!-- Background glows -->
+<div class="glow" style="top:-100px;right:-100px;width:360px;height:360px;background:radial-gradient(ellipse,rgba(99,102,241,0.07) 0%,transparent 70%)"></div>
+<div class="glow" style="bottom:-80px;left:-80px;width:280px;height:280px;background:radial-gradient(ellipse,rgba(34,197,94,0.04) 0%,transparent 70%)"></div>
+
+<!-- Topbar -->
+<header class="topbar" style="position:relative;z-index:51">
+  <span style="font-size:17px;font-weight:800;background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">🛡️ PolyGuard</span>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="scan-badge" id="totalBadge" style="display:none">0 medicines</span>
+    <div id="avatarBtn" onclick="window.location.href='profile.html'" style="width:36px;height:36px;background:linear-gradient(135deg,#4f46e5,#818cf8);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0">U</div>
+  </div>
+</header>
+
+<!-- Main content -->
+<main style="position:relative;z-index:1;max-width:480px;margin:0 auto;padding:80px 20px 20px">
+
+  <!-- Greeting -->
+  <div style="margin-bottom:24px">
+    <h1 style="font-size:26px;font-weight:800;letter-spacing:-0.5px;line-height:1.2;margin-bottom:4px">
+      Hello, <span id="greetName" style="background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">there</span> 👋
+    </h1>
+    <p style="color:#64748b;font-size:13px">Scan strips one by one — medicines accumulate automatically.</p>
+  </div>
+
+  <!-- ── SCAN ZONE ── -->
+  <div class="card" id="scanCard">
+    <div class="sec-label">💊 Scan Medicine Strip (Single)</div>
+
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" accept="image/*" capture="environment"/>
+      <div id="uploadDefault">
+        <div style="font-size:48px;margin-bottom:10px;filter:drop-shadow(0 0 16px rgba(129,140,248,0.4))">📸</div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px">Tap to Scan a Strip</div>
+        <div style="font-size:12px;color:#64748b">Hold camera steady in good light</div>
+      </div>
+      <div id="uploadPreview" style="display:none">
+        <img id="previewImg" src="" alt="preview"/>
+        <div id="previewLabel" style="margin-top:6px;font-size:12px;color:#34d399;font-weight:600;text-align:center"></div>
+      </div>
+    </div>
+
+    <div id="scanResult" style="display:none;margin-top:14px;padding:12px 14px;background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.2);border-radius:12px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#34d399;margin-bottom:6px">✅ Detected in last scan</div>
+      <div id="lastScanDrugs" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+  </div>
+
+  <!-- ── PRESCRIPTION SCAN ── -->
+  <div class="card" style="background:rgba(56,189,248,0.03);border:1px solid rgba(56,189,248,0.15);cursor:pointer" onclick="window.location.href='prescription-scan.html'">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="width:50px;height:50px;background:linear-gradient(135deg,#0369a1,#38bdf8);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 4px 16px rgba(56,189,248,0.3)">📋</div>
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:700;margin-bottom:2px">Scan Doctor's Prescription</div>
+        <div style="font-size:12px;color:#64748b;line-height:1.5">Upload doctor's parchi → auto-detect all medicines at once</div>
+      </div>
+      <span style="color:#38bdf8;font-size:20px">›</span>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+      <span style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.2);color:#7dd3fc;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600">✅ Handwritten</span>
+      <span style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.2);color:#7dd3fc;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600">✅ Printed</span>
+      <span style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.2);color:#7dd3fc;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600">✅ Hindi + English</span>
+    </div>
+  </div>
+
+  <!-- ── MANUAL ADD ── -->
+  <div class="card">
+    <div class="sec-label">✏️ Add Manually</div>
+    <div style="display:flex;gap:8px">
+      <input class="text-input" id="manualInput" type="text" placeholder="Type medicine name..." autocomplete="off" style="flex:1"/>
+      <button onclick="addManual()" style="width:46px;background:rgba(99,102,241,0.15);border:1px solid rgba(129,140,248,0.3);border-radius:12px;color:#a5b4fc;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">+</button>
+    </div>
+  </div>
+
+  <!-- ── ACCUMULATED MEDICINES ── -->
+  <div class="card" id="accumCard" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="sec-label" style="margin-bottom:0;flex:1">💊 All Accumulated Medicines</div>
+      <button class="btn-danger-sm" onclick="clearAll()">Clear All</button>
+    </div>
+    <div id="drugTags" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0"></div>
+  </div>
+
+  <!-- ── ACTIONS ── -->
+  <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+    <button class="btn-primary" id="checkBtn" onclick="checkInteractions()" style="display:none">
+      ⚡ Check Interactions (<span id="checkCount">0</span> medicines)
+    </button>
+    <button class="btn-secondary" onclick="scanAnother()">
+      📷 Scan Another Strip
+    </button>
+  </div>
+
+  <!-- Profile pills quick view -->
+  <div style="margin-top:24px" id="profileSection">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#334155">My Regular Medicines</div>
+      <button onclick="window.location.href='signup2.html'" style="background:none;border:none;color:#818cf8;font-family:'Lexend',sans-serif;font-size:11px;font-weight:700;cursor:pointer">Edit →</button>
+    </div>
+    <div id="profilePills" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  </div>
+
+</main>
+
+<script src="pg-state.js"></script>
+<script>
+// ── GUARD ──────────────────────────────────────────────────
+if (!PG.isLoggedIn()) { window.location.replace("signup.html"); }
+
+// ── BUILD NAV ─────────────────────────────────────────────
+PG.buildNav("scan");
+
+// ── INIT UI ───────────────────────────────────────────────
+const user = PG.getUser();
+document.getElementById("greetName").textContent  = user.name ? user.name.split(" ")[0] : "there";
+const initials = (user.name || "U").split(" ").map(w => w[0]).join("").substring(0,2).toUpperCase();
+document.getElementById("avatarBtn").textContent  = initials;
+
+// Render profile pills
+const manual = PG.getManualDrugs();
+const profilePills = document.getElementById("profilePills");
+if (manual.length === 0) {
+  profilePills.innerHTML = `<span style="font-size:12px;color:#334155">None. <a href="signup2.html" style="color:#818cf8;text-decoration:none">Add →</a></span>`;
+} else {
+  manual.forEach(d => {
+    const el = document.createElement("div");
+    Object.assign(el.style, { background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:"999px", padding:"5px 12px", fontSize:"12px", color:"#64748b" });
+    el.textContent = "💉 " + d;
+    profilePills.appendChild(el);
+  });
+}
+
+// Restore any existing accumulated drugs
+renderAccumulated();
+
+// ── FILE UPLOAD ────────────────────────────────────────────
+const fileInput  = document.getElementById("fileInput");
+const uploadZone = document.getElementById("uploadZone");
+
+fileInput.addEventListener("change", () => {
+  const f = fileInput.files[0];
+  if (!f) return;
+  handleFile(f);
+});
+
+uploadZone.addEventListener("dragover", e => { e.preventDefault(); uploadZone.classList.add("drag-over"); });
+uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("drag-over"));
+uploadZone.addEventListener("drop", e => {
+  e.preventDefault();
+  uploadZone.classList.remove("drag-over");
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith("image/")) handleFile(f);
+});
+
+async function handleFile(file) {
+  // Show preview immediately (feels responsive)
+  showPreview(file);
+
+  PG.showLoader("Scanning image for medicines...");
+
+  try {
+    const fd = new FormData();
+    fd.append("file", file);
+
+    const res = await fetch(`${API_BASE}/analyze`, { method: "POST", body: fd });
+
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      throw new Error(txt || `Server error ${res.status}`);
+    }
+
+    const data = await res.json();
+    PG.hideLoader();
+
+    const newDrugs = data.drugs || [];
+
+    if (newDrugs.length === 0) {
+      PG.toast("No medicines detected. Try a clearer photo in good light.", "error", 4000);
+      showScanResult([]);
+      return;
+    }
+
+    // ── ACCUMULATE ──────────────────────────────────────
+    const merged = PG.addToAccumulated(newDrugs);
+
+    PG.toast(`✅ Found: ${newDrugs.join(", ")}`, "success", 4000);
+    showScanResult(newDrugs);
+    renderAccumulated();
+
+  } catch (err) {
+    PG.hideLoader();
+    console.error("Scan error:", err);
+    PG.toast("Scan failed — backend may still be waking up. Wait 15 seconds and try again.", "error", 5000);
+  }
+
+  // Reset file input so same file can trigger again
+  fileInput.value = "";
+}
+
+function showPreview(file) {
+  const url = URL.createObjectURL(file);
+  document.getElementById("previewImg").src = url;
+  document.getElementById("previewLabel").textContent = "📄 " + file.name;
+  document.getElementById("uploadDefault").style.display = "none";
+  document.getElementById("uploadPreview").style.display = "block";
+}
+
+function showScanResult(drugs) {
+  const resultEl = document.getElementById("scanResult");
+  const tagsEl   = document.getElementById("lastScanDrugs");
+
+  if (drugs.length === 0) {
+    resultEl.style.display = "none";
+    return;
+  }
+
+  resultEl.style.display = "block";
+  tagsEl.innerHTML = "";
+  drugs.forEach(d => {
+    const chip = document.createElement("span");
+    chip.style.cssText = "background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.2);color:#34d399;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600";
+    chip.textContent = "💊 " + d;
+    tagsEl.appendChild(chip);
+  });
+
+  // Flash card green
+  document.getElementById("scanCard").classList.add("flash-success");
+  setTimeout(() => document.getElementById("scanCard").classList.remove("flash-success"), 1000);
+}
+
+// ── RENDER ACCUMULATED LIST ────────────────────────────────
+function renderAccumulated() {
+  const drugs = PG.getAccumulated();
+  const card  = document.getElementById("accumCard");
+  const tags  = document.getElementById("drugTags");
+  const btn   = document.getElementById("checkBtn");
+  const count = document.getElementById("checkCount");
+  const badge = document.getElementById("totalBadge");
+
+  if (drugs.length === 0) {
+    card.style.display = "none";
+    btn.style.display  = "none";
+    badge.style.display = "none";
+    return;
+  }
+
+  card.style.display  = "block";
+  btn.style.display   = "block";
+  count.textContent   = drugs.length;
+  badge.textContent   = `${drugs.length} medicine${drugs.length !== 1 ? "s" : ""}`;
+  badge.style.display = "inline-block";
+
+  tags.innerHTML = "";
+  drugs.forEach((d, i) => {
+    const tag = document.createElement("div");
+    tag.className = "drug-tag";
+    tag.innerHTML = `💊 ${d} <button class="remove" onclick="removeDrug(${i})">×</button>`;
+    tags.appendChild(tag);
+  });
+}
+
+function removeDrug(i) {
+  const drugs = PG.getAccumulated();
+  drugs.splice(i, 1);
+  PG.saveAccumulated(drugs);
+  renderAccumulated();
+}
+
+function clearAll() {
+  if (!confirm("Clear all accumulated medicines?")) return;
+  PG.clearSession();
+  renderAccumulated();
+  document.getElementById("scanResult").style.display = "none";
+  document.getElementById("uploadDefault").style.display = "block";
+  document.getElementById("uploadPreview").style.display = "none";
+  PG.toast("Cleared", "", 1500);
+}
+
+// ── MANUAL ADD ─────────────────────────────────────────────
+const manualInput = document.getElementById("manualInput");
+manualInput.addEventListener("keydown", e => { if (e.key === "Enter") addManual(); });
+
+function addManual() {
+  const val = manualInput.value.trim();
+  if (!val) return;
+  const norm = val.charAt(0).toUpperCase() + val.slice(1).toLowerCase();
+  const merged = PG.addToAccumulated([norm]);
+  manualInput.value = "";
+  renderAccumulated();
+  PG.toast(`Added: ${norm}`, "success", 1800);
+}
+
+function scanAnother() {
+  // Reset upload zone to allow re-scan
+  document.getElementById("uploadDefault").style.display = "block";
+  document.getElementById("uploadPreview").style.display = "none";
+  document.getElementById("scanResult").style.display    = "none";
+  fileInput.value = "";
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  // Programmatically click the file input
+  setTimeout(() => fileInput.click(), 150);
+}
+
+// ── CHECK INTERACTIONS ─────────────────────────────────────
+async function checkInteractions() {
+  const drugs = PG.getAccumulated();
+
+  if (drugs.length === 0) {
+    PG.toast("Add at least one medicine first", "error");
+    return;
+  }
+
+  PG.showLoader("Checking all interactions...");
+  document.getElementById("checkBtn").disabled = true;
+
+  try {
+    const res = await fetch(`${API_BASE}/check`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ drugs })
+    });
+
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      throw new Error(txt || `Server error ${res.status}`);
+    }
+
+    const data = await res.json();
+    PG.saveFull(data);          // save full /check response
+    PG.hideLoader();
+    window.location.href = "interaction.html";
+
+  } catch (err) {
+    PG.hideLoader();
+    document.getElementById("checkBtn").disabled = false;
+    console.error("Check error:", err);
+    PG.toast("Backend is slow — wait 15 seconds and try again.", "error", 5000);
+  }
+}
+</script>
+</body>
+</html>
